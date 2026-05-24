@@ -1,60 +1,73 @@
 package sample;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Dictionary {
-    public List <Word> wordList;
-    public List <complexWord> complexWordlist;
-    ArrayList <String> list = new ArrayList <String> ();
+    public Map<String, Word> wordMap;
+    public List<complexWord> complexWordlist;
+    private static final int INITIAL_CAPACITY = 1000;
 
-    public Dictionary ( ) {
-        list = new ArrayList <> ( 0 );
-        wordList = new ArrayList <> ( 0 );
-        complexWordlist = new ArrayList <> ( 0 );
+    public Dictionary() {
+        wordMap = new ConcurrentHashMap<>(INITIAL_CAPACITY);
+        complexWordlist = new ArrayList<>(0);
     }
 
-    public String showComplex ( ) {
-        String s = "";
-        int i = 0;
-        for (complexWord cpxWordlist : complexWordlist) {
-            if ( i < 10 ) s += cpxWordlist.word_target + "\t|\t" + cpxWordlist.word_explain;
-            else break;
-            i++;
+    public String showComplex() {
+        StringBuilder sb = new StringBuilder();
+        int count = 0;
+        for (complexWord cpxWord : complexWordlist) {
+            if (count >= 10) break;
+            sb.append(cpxWord.word_target)
+              .append("\t|\t")
+              .append(cpxWord.word_explain)
+              .append("\n");
+            count++;
         }
-        return s;
+        return sb.toString();
     }
 
-    public void showlist ( ) {
+    public void showList() {
         int i = 1;
-        for (Word w : complexWordlist) {
-            System.out.println ( i + "\t" + w.word_target + "\t|\t" + w.word_explain );
-            i++;
+        for (Word w : wordMap.values()) {
+            System.out.println(i++ + "\t" + w.word_target + "\t|\t" + w.word_explain);
         }
     }
 
-
-    public void showList ( ) {
-        int i = 1;
-        for (Word w : wordList) {
-            System.out.println ( i + "\t" + w.word_target + "\t|\t" + w.word_explain );
-            i++;
-        }
+    public void addWord(Word word) {
+        wordMap.put(word.word_target, word);
     }
 
-    public void remove ( complexWord newcomplexWord ) {
-        Word newWord = new Word ( newcomplexWord.word_target , newcomplexWord.word_explain );
-        wordList.remove ( newWord );
+    public Word getWord(String target) {
+        return wordMap.get(target);
     }
 
-    public ArrayList addList ( ) {
-        while (list.size () != 0) {
-            list.remove ( 0 );
+    public boolean containsWord(String target) {
+        return wordMap.containsKey(target);
+    }
+
+    public Word removeWord(String target) {
+        return wordMap.remove(target);
+    }
+
+    public Collection<Word> getAllWords() {
+        return wordMap.values();
+    }
+
+    public void clearComplexList() {
+        complexWordlist.clear();
+    }
+
+    public void addToComplexList(complexWord word) {
+        complexWordlist.add(word);
+    }
+
+    public List<String> getAllWordTargets() {
+        List<String> targets = new ArrayList<>(wordMap.size());
+        for (Word word : wordMap.values()) {
+            targets.add(word.word_target);
         }
-        for (Word ss : wordList) {
-            list.add ( ss.word_target );
-        }
-        return list;
+        return targets;
     }
 }
 
